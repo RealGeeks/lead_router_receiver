@@ -21,13 +21,18 @@ module LeadRouterReceiver
       def record_event(message, clock: Clock.for_current_time)
         cache_event_message message
         self.processing_log ||= Array.new
-        event = HasProcessingLog::Event.new( message, clock.to_time )
+        event = HasProcessingLog::Event.new( message, clock.to_time.iso8601(6) )
         self.processing_log << event.to_a
       end
 
       def processing_events
         Array(processing_log).map { |event|
-          HasProcessingLog::Event.new( *Array(event) )
+          event_array = Array(event)
+          # Convert time string back to Time object if it's a string
+          if event_array[1].is_a?(String)
+            event_array[1] = Time.parse(event_array[1])
+          end
+          HasProcessingLog::Event.new( *event_array )
         }
       end
 
@@ -48,7 +53,7 @@ module LeadRouterReceiver
     def self.included(receiver)
       require_processing_columns!(receiver)
 
-      receiver.serialize :processing_log, Array
+      receiver.serialize :processing_log, type: Array
 
       # For ease of console debugging, we record the [first N chars of]
       # the last event message.  N depends on the individual table, so
