@@ -1,4 +1,4 @@
-require_dependency "lead_router_receiver/application_controller"
+# require_dependency removed in Rails 7.0 - using autoloading instead
 
 module LeadRouterReceiver
   class IncomingController < ApplicationController
