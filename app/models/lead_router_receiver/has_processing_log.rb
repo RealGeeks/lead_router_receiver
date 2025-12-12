@@ -53,7 +53,7 @@ module LeadRouterReceiver
     def self.included(receiver)
       require_processing_columns!(receiver)
 
-      receiver.serialize :processing_log, coder: Array
+      receiver.serialize :processing_log, coder: JSON
 
       # For ease of console debugging, we record the [first N chars of]
       # the last event message.  N depends on the individual table, so
